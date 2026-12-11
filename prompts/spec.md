@@ -39,7 +39,7 @@ An educational aid for computer architecture students who are learning RISC-V en
 
 | # | Deliverable | Description |
 |---|-------------|-------------|
-| D1 | Web application | Static HTML/CSS/JavaScript site, built into `dist/` and deployed to Cloudflare Pages at a public `https://<project>.pages.dev` URL. |
+| D1 | Web application | Static HTML/CSS/JavaScript site, built into `dist/` and deployed to Cloudflare Workers (static assets) at <https://riscv-32decoder.valenciajustin6.workers.dev/>. |
 | D2 | Source code | Organized as described in §6.3, in a Git repository shared with the instructor (GitHub user `srivoire`) or submitted as a `.zip`. |
 | D3 | Automated test suite | Vitest unit tests covering every requirement marked *[Tested]* in §4 and every test vector in §8. |
 | D4 | `README.md` | Purpose, usage URL, setup, run, test, and deploy instructions, design decisions, known limitations, and a list of agent prompt files (see §9). |
@@ -291,7 +291,7 @@ The agent may choose the exact wording for each mnemonic, provided it is technic
 
 **E0.1** Errors are shown below the input field in an element with `role="alert"`, and the result panel shows the empty-state message (R1.7). Errors disappear as soon as the input becomes valid or empty.
 
-**E0.2** The core library raises errors as instances of `DecodeError` or `EncodeError`, each with a `code` (string constant below) and a `message`. The UI displays `message` verbatim. Error **codes and message text are fixed by this spec**; `<…>` placeholders are filled in at runtime.
+**E0.2** The core library raises errors as instances of `DecodeError` or `EncodeError`, each with a `code` (string constant below) and a `message`. The UI displays `message` verbatim, except for `EMPTY`: empty input shows no error message (R1.7). Error **codes and message text are fixed by this spec**; `<…>` placeholders are filled in at runtime.
 
 ### 5.1 Decode errors (checked in this order)
 
@@ -339,8 +339,8 @@ Shift amounts use `IMM_RANGE` with the range `0 to 31`. U-type values use `IMM_R
 | UI framework | **None** (vanilla DOM APIs). |
 | Build / dev server | **Vite 5** or later, configured with `base: './'` so the built site works from any subdirectory. |
 | Tests | **Vitest** (latest stable). |
-| Runtime for tooling | Node.js 20 LTS or later, npm. |
-| Hosting | **Cloudflare Pages**, connected to the GitHub repository (Git integration). No Wrangler dependency. |
+| Runtime for tooling | Node.js 22.12 or later (required by the current Vitest), npm. |
+| Hosting | **Cloudflare Workers** static assets, connected to the GitHub repository. Cloudflare runs Wrangler during the deploy; it is not a project dependency. |
 | Runtime dependencies | **None.** Only `vite` and `vitest` as devDependencies (plus `@vitest/coverage-v8` if coverage is added). No other packages without the author's approval. |
 | Target browsers | Current versions of Chrome, Firefox, Safari, and Edge. |
 
@@ -382,9 +382,11 @@ rv32i-decoder/
 ├── index.html
 ├── .gitignore            # node_modules/, dist/
 ├── prompts/
-│   └── spec.md           # this file (and any other agent prompt files)
+│   ├── spec.md           # this file
+│   └── follow-up-requests.md # later design requests made in chat
 ├── src/
 │   ├── core/             # pure ISA logic, no DOM
+│   │   ├── bits.js       # bit extraction and binary formatting helpers
 │   │   ├── isa.js        # instruction table, format layouts, register names
 │   │   ├── control.js    # control signal table and derivation
 │   │   ├── immediates.js # immediate extraction, reassembly, sign extension
@@ -392,10 +394,13 @@ rv32i-decoder/
 │   │   ├── decoder.js
 │   │   ├── encoder.js
 │   │   ├── format.js
+│   │   ├── describe.js   # plain-English descriptions (R7.1) and field meanings (R5.4)
 │   │   └── errors.js
 │   ├── ui/               # DOM rendering and event handling
 │   │   ├── main.js
-│   │   └── render.js     # may be split into several files
+│   │   ├── render.js     # result panel and usage example
+│   │   ├── bit-grid.js   # 32-bit grid and legend (R5.2)
+│   │   └── dom.js        # element creation helper
 │   └── styles/
 │       └── main.css
 ├── tests/                # Vitest test files (§8)
@@ -432,8 +437,8 @@ The agent **must not** change without the author's approval:
 ### 6.6 Assumptions
 
 - The instructor will use a current desktop browser.
-- Cloudflare Pages serves the contents of `dist/` over HTTPS as static files; no server-side code is needed.
-- Node.js is available on the author's development machine and in the Cloudflare Pages build environment.
+- Cloudflare Workers serves the contents of `dist/` over HTTPS as static files; no server-side code is needed.
+- Node.js is available on the author's development machine and in the Cloudflare build environment.
 - Branch and jump offsets are interpreted relative to the instruction's own address, as in the RISC-V specification.
 
 ---
@@ -448,21 +453,21 @@ The agent **must not** change without the author's approval:
 | Build static site | `npm run build` (outputs to `dist/`) |
 | Preview the build locally | `npm run preview` |
 
-**Deploy to Cloudflare Pages** (one-time setup in the Cloudflare dashboard):
+**Deploy to Cloudflare Workers** (one-time setup in the Cloudflare dashboard):
 
-1. Create a Pages project and connect it to the GitHub repository.
+1. Under **Workers & Pages**, create an application and import the GitHub repository.
 2. Use these build settings:
 
 | Setting | Value |
 |---------|-------|
 | Production branch | `main` |
 | Build command | `npm test && npm run build` (a failing test blocks the deploy) |
-| Build output directory | `dist` |
-| Environment variable | `NODE_VERSION` = `24` |
+| Deploy command | `npx wrangler deploy` (the default; Wrangler detects the Vite project and publishes `dist/`) |
+| Build variable | `NODE_VERSION` = `24` |
 
 3. Leave Cloudflare Web Analytics off: it injects a script, which would violate §1.5 and §6.4.
 
-After that, every push to `main` builds and deploys automatically. The site is available at `https://<project>.pages.dev/`. The exact URL goes in the README.
+After that, every push to `main` builds and deploys automatically. The site is available at <https://riscv-32decoder.valenciajustin6.workers.dev/>. The README also gives this URL.
 
 ---
 
@@ -594,7 +599,7 @@ The project is complete when **all** of the following are true:
 - [ ] Every Required item in §4 and §5 is implemented.
 - [ ] `npm test` passes with all tests in §8.1–8.6 present.
 - [ ] `npm run build` succeeds with no errors or warnings.
-- [ ] The site is deployed on Cloudflare Pages, publicly reachable, and passes the manual checks in §8.7.
+- [ ] The site is deployed on Cloudflare Workers, publicly reachable, and passes the manual checks in §8.7.
 - [ ] `README.md` meets §9.
 - [ ] No placeholder code, `console.log` debugging statements, commented-out code, or unused files remain.
 - [ ] The author has reviewed all generated code and can explain it.
@@ -606,7 +611,7 @@ The project is complete when **all** of the following are true:
 `README.md` must contain:
 
 1. Project purpose and the architecture concept illustrated.
-2. The live URL on `pages.dev`.
+2. The live URL on `workers.dev`.
 3. Where the code is (repository link or `.zip` note).
 4. Setup, run, test, build, and deploy instructions (§7), including the Node.js version.
 5. A short usage guide for Decode and Encode modes.

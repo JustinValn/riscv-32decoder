@@ -7,8 +7,8 @@ single-cycle datapath would generate.
 Built for CS 351 (Computer Architecture) by Justin Valencia Ivarra. It illustrates **instruction set
 encoding and instruction decoding**, the interface between software and hardware.
 
-- **Live site:** not deployed yet
-- **Source code:** this Git repository
+- **Live site:** <https://riscv-32decoder.valenciajustin6.workers.dev/>
+- **Source code:** <https://github.com/JustinValn/riscv-32decoder>
 
 ## Usage
 
@@ -38,21 +38,22 @@ Requires **Node.js 22.12 or later** (developed on Node 24).
 
 ## Deployment
 
-The site is hosted on Cloudflare Pages, connected to the GitHub repository. Every push to `main`
-builds and deploys it. One-time setup in the Cloudflare dashboard:
+The site is hosted on Cloudflare Workers as static files, connected to the GitHub repository. Every
+push to `main` builds and deploys it. One-time setup in the Cloudflare dashboard:
 
-1. Create a Pages project and connect this repository.
+1. Under **Workers & Pages**, create an application and import this repository.
 2. Use these settings:
 
    | Setting | Value |
    |---------|-------|
    | Production branch | `main` |
    | Build command | `npm test && npm run build` |
-   | Build output directory | `dist` |
-   | Environment variable | `NODE_VERSION` = `24` |
+   | Deploy command | `npx wrangler deploy` (the default) |
+   | Build variable | `NODE_VERSION` = `24` |
 
 3. Leave Web Analytics off. It injects a script, and this site makes no third-party requests.
 
+No Wrangler configuration file is needed: Wrangler detects the Vite project and publishes `dist/`.
 Because the build command runs the tests first, a failing test blocks the deploy.
 
 ## Design decisions
@@ -76,8 +77,27 @@ Because the build command runs the tests first, a failing test blocks the deploy
 - One instruction at a time, with no labels.
 - Nothing is executed or simulated.
 - Input is the 32-bit word value, not bytes in little-endian memory order.
+- The automated tests cover `src/core/` only. The interface is checked by hand with the procedure in
+  §8.7 of the spec.
+- On the live site, an unknown address shows the decoder instead of a “not found” page.
+
+## Assumptions made by the AI agent
+
+The spec left these points open, or allowed more than one reading:
+
+- **Error order when encoding:** mnemonic, then operand count, then operands from left to right. An
+  immediate's range is checked before whether it is even, so `beq x1, x2, 4097` is a range error.
+- **Memory operands:** text not shaped like `imm(rs1)` is `BAD_MEMORY_OPERAND`. If the shape is right
+  but a part is wrong, the error names that part (`BAD_IMMEDIATE` or `BAD_REGISTER`).
+- **I-type immediates** appear as two fields, `imm[11:5]` and `imm[4:0]`, following the table in R3.2.
+  Many textbooks draw a single `imm[11:0]`. The reassembly steps treat it as one segment, as in R3.3.
+- **U-type operands** are the 20-bit upper value. The breakdown also shows the full 32-bit value.
+- **Next PC** shows the instruction's actual offset, such as `PC + 16`, for branches and jumps.
+- **Empty input** is a starting point, not a mistake, so the page shows no error for it.
 
 ## Agent prompt files
 
 - [`prompts/spec.md`](prompts/spec.md): the full project specification, used to prompt Claude Code to
   build the application, tests, and this README.
+- [`prompts/follow-up-requests.md`](prompts/follow-up-requests.md): later requests made in chat, used to
+  change the hosting, the order of the modes, binary input, and the usage guide.
