@@ -12,12 +12,13 @@ encoding and instruction decoding**, the interface between software and hardware
 
 ## Usage
 
-**Decode mode** takes one instruction word, as 8 hex digits (`0xFE208CE3`, prefix optional) or 32
-binary digits (`0b` prefix optional). Eight digits that are all 0 or 1 are read as hex.
-
 **Encode mode** takes one line of assembly, such as `sw x5, 12(x2)`. Registers can be `x0`–`x31` or
 ABI names. Immediates can be decimal or `0x` hex. Branch and jump offsets are in bytes, relative to
 the instruction itself. For `lui` and `auipc`, write the 20-bit upper value.
+
+**Decode mode** takes one instruction word, as 8 hex digits (`0xFE208CE3`, prefix optional) or 32
+binary digits (`0b` prefix optional). Binary digits can be separated by spaces; hex
+digits cannot. Eight digits that are all 0 or 1 are read as hex.
 
 Results update as you type. The **Register names** switch changes how registers are displayed, and
 the example buttons load one instruction of each format.

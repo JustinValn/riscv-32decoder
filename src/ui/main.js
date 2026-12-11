@@ -5,11 +5,11 @@ import { parseMachineCode } from '../core/input.js';
 import { createElement } from './dom.js';
 import { renderResult } from './render.js';
 
-const INITIAL_INPUT = '0x00500093';
+const INITIAL_INPUT = 'addi x1, x0, 5';
 
 const INPUT_LABELS = {
-  decode: 'Machine code (hex or binary)',
   encode: 'Assembly',
+  decode: 'Machine code (hex or binary)',
 };
 
 const EXAMPLES = [
@@ -34,7 +34,7 @@ const registerRadios = document.querySelectorAll('input[name="registers"]');
 // Below this width 32 cells are too small to read, so the grid uses two rows.
 const narrowScreen = window.matchMedia('(max-width: 760px)');
 
-const state = { mode: 'decode', abiNames: false };
+const state = { mode: 'encode', abiNames: false };
 
 /** Decodes the current input. Returns an error message for invalid input. */
 function evaluateInput() {
@@ -89,4 +89,4 @@ for (const radio of registerRadios) {
 input.addEventListener('input', update);
 narrowScreen.addEventListener('change', update);
 
-setInput('decode', INITIAL_INPUT);
+setInput('encode', INITIAL_INPUT);

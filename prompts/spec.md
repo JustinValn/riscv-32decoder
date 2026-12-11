@@ -94,11 +94,11 @@ Requirements are **Required** unless listed in §4.9 (Optional). *[Tested]* mark
 ### 4.1 Page layout and input modes (Required)
 
 - **R1.1** The application is a single page with, top to bottom: a header with the title "RV32I Instruction Decoder", the input area, the examples bar, the result panel, and an "About RV32I encoding" section (§4.8).
-- **R1.2** The input area has a mode selector with two options, **Decode** and **Encode**, implemented as a labeled radio group or segmented control. The default mode is Decode.
+- **R1.2** The input area has a mode selector with two options, **Encode** and **Decode**, in that order, implemented as a labeled radio group or segmented control. The default mode is Encode.
 - **R1.3** In **Decode** mode there is one text input labeled "Machine code (hex or binary)". In **Encode** mode there is one text input labeled "Assembly".
 - **R1.4** Results update live on every `input` event; there is no submit button. Switching modes clears the input field and the error message and shows the empty-state message (R1.7).
 - **R1.5** A **register name toggle** ("Register names: `x0`–`x31` / ABI") changes how registers are displayed in all output. The default is `x` names. Changing it re-renders the current result without changing the input.
-- **R1.6** On initial load the page is in Decode mode with `0x00500093` pre-filled and its result shown.
+- **R1.6** On initial load the page is in Encode mode with `addi x1, x0, 5` pre-filled and its result shown.
 - **R1.7** When the input is empty or invalid, the result panel is replaced by the text "Enter a valid instruction to see its breakdown." When it is invalid, an error message (§5) is also shown directly below the input field.
 - **R1.8** An **examples bar** contains one button per entry below. Clicking a button switches to Decode mode, fills the input with that value, and shows its result.
 
@@ -115,9 +115,9 @@ Requirements are **Required** unless listed in §4.9 (Optional). *[Tested]* mark
 
 ### 4.2 Machine code input (Decode mode) *[Tested]*
 
-- **R2.1** Leading and trailing whitespace is ignored. Interior whitespace and underscores are **not** allowed.
+- **R2.1** Leading and trailing whitespace is ignored. Interior whitespace is allowed in binary input only (R2.3). Underscores are **not** allowed.
 - **R2.2** **Hex** input: an optional `0x` or `0X` prefix followed by **exactly 8** hex digits (case-insensitive). Shorter input is an error; it is **not** zero-padded.
-- **R2.3** **Binary** input: either a `0b` or `0B` prefix followed by exactly 32 binary digits, or exactly 32 binary digits with no prefix.
+- **R2.3** **Binary** input: either a `0b` or `0B` prefix followed by exactly 32 binary digits, or exactly 32 binary digits with no prefix. Spaces or tabs may separate the digits in any grouping (e.g. `0000000 00101 00000 000 00001 0010011`).
 - **R2.4** An 8-character string consisting only of `0` and `1` characters (no prefix) is interpreted as **hex**.
 - **R2.5** The parsed value is treated as an unsigned 32-bit instruction word.
 
@@ -533,6 +533,9 @@ With ABI names enabled: `0x00812283` → `lw t0, 8(sp)`; `0x00008067` → `jalr 
 | `0x0050009G` | `BAD_FORMAT` |
 | `0x00500093 ` (trailing space) | *valid* — decodes to `addi x1, x0, 5` |
 | `0x0050_0093` | `BAD_FORMAT` |
+| `0x0050 0093` | `BAD_FORMAT` (spaces are allowed only in binary) |
+| `0000 0001` | `BAD_FORMAT` (not read as hex) |
+| `0000000 00101 00000 000 00001 0010011` | *valid* — `addi x1, x0, 5` |
 | `0x00000000` | `ALL_ZERO` |
 | `0x00000001` | `COMPRESSED` |
 | `0x00000073` (ecall) | `UNSUPPORTED` |
@@ -572,7 +575,7 @@ With ABI names enabled: `0x00812283` → `lw t0, 8(sp)`; `0x00008067` → `jalr 
 
 Perform on the deployed site in Chrome and Firefox:
 
-1. Page loads with `0x00500093` decoded and no console errors.
+1. Page loads in Encode mode with `addi x1, x0, 5` encoded as `0x00500093` and no console errors.
 2. Click each example button; each shows the correct assembly and format badge; **Invalid** shows the `BAD_FUNCT` message.
 3. For `beq` (B), confirm the immediate reassembly lists the four segments in the R3.3 order, shows the implicit `imm[0] = 0`, and ends with `-8`.
 4. Toggle ABI names; the assembly changes from `x` names to ABI names without changing the input.
