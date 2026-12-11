@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Convert RISC-V RV32I instructions between machine code and assembly, and see every bit field, immediate, and control signal."
+    />
+    <title>RV32I Instruction Decoder</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231d4f91'/%3E%3Cpath d='M3 5h4v6H3zM9 5h1v6H9zM12 5h1v6h-1z' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <h1>RV32I Instruction Decoder</h1>
+      <p>See what each of an instruction’s 32 bits means, and what the control unit does with them.</p>
+    </header>
+
+    <main>
+      <section class="input-area" aria-label="Instruction input">
+        <div class="options">
+          <fieldset class="segmented">
+            <legend>Mode</legend>
+            <label><input type="radio" name="mode" value="decode" autocomplete="off" checked /><span>Decode</span></label>
+            <label><input type="radio" name="mode" value="encode" autocomplete="off" /><span>Encode</span></label>
+          </fieldset>
+          <fieldset class="segmented">
+            <legend>Register names</legend>
+            <label><input type="radio" name="registers" value="x" autocomplete="off" checked /><span><code>x0</code>–<code>x31</code></span></label>
+            <label><input type="radio" name="registers" value="abi" autocomplete="off" /><span>ABI</span></label>
+          </fieldset>
+        </div>
+
+        <label class="input-label" for="instruction" id="instruction-label">Machine code (hex or binary)</label>
+        <input
+          id="instruction"
+          class="instruction-input"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          aria-describedby="error"
+        />
+        <p id="error" class="error" role="alert"></p>
+      </section>
+
+      <section class="examples" aria-labelledby="examples-heading">
+        <h2 id="examples-heading">Examples</h2>
+        <div id="examples" class="example-buttons"></div>
+      </section>
+
+      <section id="result" class="result" aria-label="Instruction breakdown"></section>
+
+      <section class="about" aria-labelledby="about-heading">
+        <h2 id="about-heading">About RV32I encoding</h2>
+        <p>
+          Every RV32I base instruction is exactly 32 bits long, and its lowest two bits are always
+          <code>11</code>. Any other value there marks a 16-bit compressed instruction, so the
+          processor can tell the length from the first two bits.
+        </p>
+        <p>There are six formats, each suited to a kind of operation:</p>
+        <dl>
+          <div><dt>R</dt><dd>arithmetic on two registers</dd></div>
+          <div><dt>I</dt><dd>arithmetic with a constant, loads, and <code>jalr</code></dd></div>
+          <div><dt>S</dt><dd>stores</dd></div>
+          <div><dt>B</dt><dd>conditional branches</dd></div>
+          <div><dt>U</dt><dd>20-bit upper immediates (<code>lui</code>, <code>auipc</code>)</dd></div>
+          <div><dt>J</dt><dd>the <code>jal</code> jump</dd></div>
+        </dl>
+        <h3>Registers stay in place</h3>
+        <p>
+          <code>rs1</code>, <code>rs2</code>, and <code>rd</code> occupy the same bits in every
+          format that has them. The register file can start reading before the processor has
+          finished working out which instruction it is.
+        </p>
+        <h3>The sign is always bit 31</h3>
+        <p>
+          The sign bit of every sign-extended immediate is instruction bit 31, so sign extension can
+          run in parallel with decoding.
+        </p>
+        <h3>Why B and J immediates look scrambled</h3>
+        <p>
+          Branch and jump targets are always multiples of 2 bytes, so bit 0 of the offset is always
+          0 and is not stored. That doubles the reachable range. The remaining bits are ordered so
+          that most of them sit where the I and S formats already put them, which means fewer
+          multiplexers in the immediate generator.
+        </p>
+        <h3>From opcode to control signals</h3>
+        <p>
+          The opcode drives the main control unit, which sets signals such as RegWrite and MemRead.
+          The <code>funct3</code> and <code>funct7</code> fields then refine the operation through
+          the ALU control.
+        </p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/ui/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "rv32i-decoder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-based RISC-V RV32I instruction decoder and encoder",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
