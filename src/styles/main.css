@@ -577,6 +577,11 @@ thead th {
     font-size: 0.75rem;
   }
 
+  th,
+  td {
+    padding-right: 0.25rem;
+  }
+
   .field-name {
     padding: 0 0.1875rem;
   }
