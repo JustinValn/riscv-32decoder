@@ -20,7 +20,8 @@ the instruction itself. For `lui` and `auipc`, write the 20-bit upper value.
 binary digits (`0b` prefix optional). Binary digits can be separated by spaces; hex
 digits cannot. Eight digits that are all 0 or 1 are read as hex.
 
-Results update as you type. The **Register names** switch changes how registers are displayed, and
+Results update as you type. While the input is empty, the page shows a suggested instruction and its
+breakdown as an example. The **Register names** switch changes how registers are displayed, and
 the example buttons load one instruction of each format.
 
 ## Setup

@@ -174,11 +174,25 @@ function renderControl({ control }) {
   );
 }
 
+/** Labels the breakdown below it as an example, not the user's own input. */
+function renderExampleLine({ from, to }) {
+  return createElement(
+    'p',
+    { class: 'example-line' },
+    createElement('strong', {}, 'Example:'),
+    ' ',
+    createElement('code', {}, from),
+    ' → ',
+    createElement('code', {}, to),
+  );
+}
+
 /**
  * Replaces the result panel's contents.
  * @param {HTMLElement} container
  * @param {object|null} decoded DecodedInstruction, or null for the empty state.
- * @param {{ abiNames: boolean, narrow: boolean }} options
+ * @param {{ abiNames: boolean, narrow: boolean, example?: { from: string, to: string } }}
+ *   options `example` marks the breakdown as an example of converting `from` to `to`.
  */
 export function renderResult(container, decoded, options) {
   if (decoded === null) {
@@ -186,6 +200,7 @@ export function renderResult(container, decoded, options) {
     return;
   }
   container.replaceChildren(
+    ...(options.example ? [renderExampleLine(options.example)] : []),
     renderHeader(decoded, options),
     renderBitGrid(decoded, options.narrow),
     createElement(

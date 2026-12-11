@@ -195,6 +195,12 @@ code,
   font: 1.25rem/1.4 var(--mono);
 }
 
+/* Firefox fades placeholders by default; full opacity keeps the contrast. */
+.instruction-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 .instruction-input[aria-invalid='true'] {
   border-color: var(--error);
 }
@@ -255,6 +261,12 @@ code,
 
 .empty {
   color: var(--muted);
+}
+
+.example-line {
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .title-line {

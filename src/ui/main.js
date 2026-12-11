@@ -1,11 +1,13 @@
 import { decode } from '../core/decoder.js';
 import { encode } from '../core/encoder.js';
 import { DecodeError, EncodeError } from '../core/errors.js';
+import { formatAssembly, formatHex } from '../core/format.js';
 import { parseMachineCode } from '../core/input.js';
 import { createElement } from './dom.js';
 import { renderResult } from './render.js';
 
-const INITIAL_INPUT = 'addi x1, x0, 5';
+// Suggested in the empty input and explained below it: addi x1, x0, 5.
+const SUGGESTED_WORD = 0x00500093;
 
 const INPUT_LABELS = {
   encode: 'Assembly',
@@ -36,25 +38,48 @@ const narrowScreen = window.matchMedia('(max-width: 760px)');
 
 const state = { mode: 'encode', abiNames: false };
 
-/** Decodes the current input. Returns an error message for invalid input. */
+/**
+ * Decodes the current input.
+ * @returns {{ status: 'valid', decoded: object } | { status: 'empty' }
+ *   | { status: 'invalid', message: string }}
+ */
 function evaluateInput() {
   try {
     const word = state.mode === 'decode' ? parseMachineCode(input.value) : encode(input.value);
-    return { decoded: decode(word), error: '' };
+    return { status: 'valid', decoded: decode(word) };
   } catch (error) {
     if (!(error instanceof DecodeError || error instanceof EncodeError)) {
       throw error;
     }
-    // Empty input is a starting point, not a mistake, so it shows no error.
-    return { decoded: null, error: error.code === 'EMPTY' ? '' : error.message };
+    // Empty input is a starting point, not a mistake, so it is not an error.
+    return error.code === 'EMPTY'
+      ? { status: 'empty' }
+      : { status: 'invalid', message: error.message };
   }
 }
 
+/** Builds the example for the current mode: what to type and what it becomes. */
+function createExample() {
+  const decoded = decode(SUGGESTED_WORD);
+  const assembly = formatAssembly(decoded, { abiNames: state.abiNames });
+  const hex = formatHex(decoded.word);
+  return state.mode === 'encode'
+    ? { decoded, from: assembly, to: hex }
+    : { decoded, from: hex, to: assembly };
+}
+
 function update() {
-  const { decoded, error } = evaluateInput();
-  errorMessage.textContent = error;
-  input.setAttribute('aria-invalid', error === '' ? 'false' : 'true');
-  renderResult(result, decoded, { abiNames: state.abiNames, narrow: narrowScreen.matches });
+  const { status, decoded = null, message = '' } = evaluateInput();
+  const options = { abiNames: state.abiNames, narrow: narrowScreen.matches };
+  errorMessage.textContent = message;
+  input.setAttribute('aria-invalid', `${status === 'invalid'}`);
+  if (status === 'empty') {
+    const example = createExample();
+    input.placeholder = example.from;
+    renderResult(result, example.decoded, { ...options, example });
+  } else {
+    renderResult(result, decoded, options);
+  }
 }
 
 /** Switches mode and replaces the input, so old text is never misread. */
@@ -89,4 +114,4 @@ for (const radio of registerRadios) {
 input.addEventListener('input', update);
 narrowScreen.addEventListener('change', update);
 
-setInput('encode', INITIAL_INPUT);
+setInput('encode', '');
