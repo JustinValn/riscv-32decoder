@@ -263,12 +263,6 @@ code,
   color: var(--muted);
 }
 
-.example-line {
-  margin-bottom: 1.25rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--line);
-}
-
 .title-line {
   display: flex;
   flex-wrap: wrap;
@@ -525,6 +519,30 @@ thead th {
   margin-top: 0.75rem;
   color: var(--muted);
   font-size: 0.875rem;
+}
+
+/* Guide */
+
+.guide {
+  margin-top: 3rem;
+}
+
+.guide ol {
+  max-width: 70ch;
+  margin: 0.5rem 0 0;
+  padding-left: 1.5rem;
+}
+
+.guide li {
+  padding: 0.125rem 0;
+}
+
+.guide-example {
+  margin-top: 1.25rem;
+}
+
+.guide-example .bit-grid {
+  margin-top: 1rem;
 }
 
 /* About */

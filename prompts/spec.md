@@ -93,13 +93,13 @@ Requirements are **Required** unless listed in §4.9 (Optional). *[Tested]* mark
 
 ### 4.1 Page layout and input modes (Required)
 
-- **R1.1** The application is a single page with, top to bottom: a header with the title "RV32I Instruction Decoder", the input area, the examples bar, the result panel, and an "About RV32I encoding" section (§4.8).
+- **R1.1** The application is a single page with, top to bottom: a header with the title "RV32I Instruction Decoder", the input area, the examples bar, the result panel, a "How to use" section (R1.9), and an "About RV32I encoding" section (§4.8).
 - **R1.2** The input area has a mode selector with two options, **Encode** and **Decode**, in that order, implemented as a labeled radio group or segmented control. The default mode is Encode.
 - **R1.3** In **Decode** mode there is one text input labeled "Machine code (hex or binary)". In **Encode** mode there is one text input labeled "Assembly".
-- **R1.4** Results update live on every `input` event; there is no submit button. Switching modes clears the input field and the error message and shows the new mode's example (R1.6).
+- **R1.4** Results update live on every `input` event; there is no submit button. Switching modes clears the input field and the error message and shows the empty-state message (R1.7).
 - **R1.5** A **register name toggle** ("Register names: `x0`–`x31` / ABI") changes how registers are displayed in all output. The default is `x` names. Changing it re-renders the current result without changing the input.
-- **R1.6** On initial load the page is in Encode mode with an empty input. Whenever the input is empty, it shows a suggested instruction as placeholder text (`addi x1, x0, 5` in Encode mode, `0x00500093` in Decode mode), and the result panel shows that instruction's full breakdown under a line labeled "Example:" with both sides of the conversion (e.g. `addi x1, x0, 5 → 0x00500093`, reversed in Decode mode). The placeholder and example disappear when the user types. Both follow the register name toggle.
-- **R1.7** When the input is invalid, the result panel is replaced by the text "Enter a valid instruction to see its breakdown." and an error message (§5) is shown directly below the input field. Empty input shows the example (R1.6) and no error message.
+- **R1.6** On initial load the page is in Encode mode with an empty input. The input's placeholder suggests an instruction, prefixed with `ex: `: `ex: addi x1, x0, 5` in Encode mode (`ex: addi ra, zero, 5` with ABI names) and `ex: 0x00500093` in Decode mode.
+- **R1.7** When the input is empty or invalid, the result panel is replaced by the text "Enter a valid instruction to see its breakdown." When it is invalid, an error message (§5) is also shown directly below the input field.
 - **R1.8** An **examples bar** contains one button per entry below. Clicking a button switches to Decode mode, fills the input with that value, and shows its result.
 
 | Button label | Value |
@@ -112,6 +112,8 @@ Requirements are **Required** unless listed in §4.9 (Optional). *[Tested]* mark
 | `lui` (U) | `0x123452B7` |
 | `jal` (J) | `0x010000EF` |
 | Invalid | `0x02000033` |
+
+- **R1.9** A static **"How to use" section** explains the tool in four short steps, followed by one worked example using the suggested instruction (R1.6): a line labeled "Example:" with both sides of the conversion (`addi x1, x0, 5 → 0x00500093`, reversed in Decode mode), its description (R7.1), and its bit grid (R5.2). The example follows the mode and the register name toggle, and does not change as the user types.
 
 ### 4.2 Machine code input (Decode mode) *[Tested]*
 
@@ -575,7 +577,7 @@ With ABI names enabled: `0x00812283` → `lw t0, 8(sp)`; `0x00008067` → `jalr 
 
 Perform on the deployed site in Chrome and Firefox:
 
-1. Page loads in Encode mode with an empty input, the placeholder `addi x1, x0, 5`, the example `addi x1, x0, 5 → 0x00500093` with its breakdown, and no console errors. Switching to Decode mode reverses the example; typing removes it.
+1. Page loads in Encode mode with an empty input, the placeholder `ex: addi x1, x0, 5`, the empty-state message, the "How to use" section with its example, and no console errors. Switching to Decode mode changes the placeholder and reverses the example.
 2. Click each example button; each shows the correct assembly and format badge; **Invalid** shows the `BAD_FUNCT` message.
 3. For `beq` (B), confirm the immediate reassembly lists the four segments in the R3.3 order, shows the implicit `imm[0] = 0`, and ends with `-8`.
 4. Toggle ABI names; the assembly changes from `x` names to ABI names without changing the input.

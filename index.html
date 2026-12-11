@@ -57,6 +57,26 @@
 
       <section id="result" class="result" aria-label="Instruction breakdown"></section>
 
+      <section class="guide" aria-labelledby="guide-heading">
+        <h2 id="guide-heading">How to use</h2>
+        <ol>
+          <li>
+            Choose <strong>Encode</strong> to turn assembly into machine code, or
+            <strong>Decode</strong> to turn machine code into assembly.
+          </li>
+          <li>Type one instruction, or click an example button. Results update as you type.</li>
+          <li>
+            Read the breakdown: what each bit means, how the immediate is built, and which control
+            signals are set.
+          </li>
+          <li>
+            Switch <strong>Register names</strong> to ABI to see names like <code>sp</code> and
+            <code>ra</code> instead of <code>x2</code> and <code>x1</code>.
+          </li>
+        </ol>
+        <div id="guide-example" class="guide-example"></div>
+      </section>
+
       <section class="about" aria-labelledby="about-heading">
         <h2 id="about-heading">About RV32I encoding</h2>
         <p>
