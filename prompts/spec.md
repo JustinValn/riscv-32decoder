@@ -39,7 +39,7 @@ An educational aid for computer architecture students who are learning RISC-V en
 
 | # | Deliverable | Description |
 |---|-------------|-------------|
-| D1 | Web application | Static HTML/CSS/JavaScript site, built into `dist/` and deployed to Cloudflare Workers (static assets) at <https://riscv-32decoder.valenciajustin6.workers.dev/>. |
+| D1 | Web application | Static HTML/CSS/JavaScript site, built into `dist/` and deployed to `~/public_html/rv32i-decoder/` on `blue.cs.sonoma.edu` with world-readable permissions. |
 | D2 | Source code | Organized as described in §6.3, in a Git repository shared with the instructor (GitHub user `srivoire`) or submitted as a `.zip`. |
 | D3 | Automated test suite | Vitest unit tests covering every requirement marked *[Tested]* in §4 and every test vector in §8. |
 | D4 | `README.md` | Purpose, usage URL, setup, run, test, and deploy instructions, design decisions, known limitations, and a list of agent prompt files (see §9). |
@@ -93,12 +93,12 @@ Requirements are **Required** unless listed in §4.9 (Optional). *[Tested]* mark
 
 ### 4.1 Page layout and input modes (Required)
 
-- **R1.1** The application is a single page with, top to bottom: a header with the title "RV32I Instruction Decoder", the input area, the examples bar, the result panel, a "How to use" section (R1.9), and an "About RV32I encoding" section (§4.8).
-- **R1.2** The input area has a mode selector with two options, **Encode** and **Decode**, in that order, implemented as a labeled radio group or segmented control. The default mode is Encode.
+- **R1.1** The application is a single page with, top to bottom: a header with the title "RV32I Instruction Decoder", the input area, the examples bar, the result panel, and an "About RV32I encoding" section (§4.8).
+- **R1.2** The input area has a mode selector with two options, **Decode** and **Encode**, implemented as a labeled radio group or segmented control. The default mode is Decode.
 - **R1.3** In **Decode** mode there is one text input labeled "Machine code (hex or binary)". In **Encode** mode there is one text input labeled "Assembly".
 - **R1.4** Results update live on every `input` event; there is no submit button. Switching modes clears the input field and the error message and shows the empty-state message (R1.7).
 - **R1.5** A **register name toggle** ("Register names: `x0`–`x31` / ABI") changes how registers are displayed in all output. The default is `x` names. Changing it re-renders the current result without changing the input.
-- **R1.6** On initial load the page is in Encode mode with an empty input. The input's placeholder suggests an instruction, prefixed with `ex: `: `ex: addi x1, x0, 5` in Encode mode (`ex: addi ra, zero, 5` with ABI names) and `ex: 0x00500093` in Decode mode.
+- **R1.6** On initial load the page is in Decode mode with `0x00500093` pre-filled and its result shown.
 - **R1.7** When the input is empty or invalid, the result panel is replaced by the text "Enter a valid instruction to see its breakdown." When it is invalid, an error message (§5) is also shown directly below the input field.
 - **R1.8** An **examples bar** contains one button per entry below. Clicking a button switches to Decode mode, fills the input with that value, and shows its result.
 
@@ -113,13 +113,11 @@ Requirements are **Required** unless listed in §4.9 (Optional). *[Tested]* mark
 | `jal` (J) | `0x010000EF` |
 | Invalid | `0x02000033` |
 
-- **R1.9** A static **"How to use" section** explains the tool in four short steps, followed by one worked example using the suggested instruction (R1.6): a line labeled "Example:" with both sides of the conversion (`addi x1, x0, 5 → 0x00500093`, reversed in Decode mode), its description (R7.1), and its bit grid (R5.2). The example follows the mode and the register name toggle, and does not change as the user types.
-
 ### 4.2 Machine code input (Decode mode) *[Tested]*
 
-- **R2.1** Leading and trailing whitespace is ignored. Interior whitespace is allowed in binary input only (R2.3). Underscores are **not** allowed.
+- **R2.1** Leading and trailing whitespace is ignored. Interior whitespace and underscores are **not** allowed.
 - **R2.2** **Hex** input: an optional `0x` or `0X` prefix followed by **exactly 8** hex digits (case-insensitive). Shorter input is an error; it is **not** zero-padded.
-- **R2.3** **Binary** input: either a `0b` or `0B` prefix followed by exactly 32 binary digits, or exactly 32 binary digits with no prefix. Spaces or tabs may separate the digits in any grouping (e.g. `0000000 00101 00000 000 00001 0010011`).
+- **R2.3** **Binary** input: either a `0b` or `0B` prefix followed by exactly 32 binary digits, or exactly 32 binary digits with no prefix.
 - **R2.4** An 8-character string consisting only of `0` and `1` characters (no prefix) is interpreted as **hex**.
 - **R2.5** The parsed value is treated as an unsigned 32-bit instruction word.
 
@@ -289,9 +287,9 @@ The agent may choose the exact wording for each mnemonic, provided it is technic
 
 ## 5. Error Handling
 
-**E0.1** Errors are shown below the input field in an element with `role="alert"`, and the result panel shows the empty-state message (R1.7). Errors disappear as soon as the input becomes valid or empty.
+**E0.1** Errors are shown below the input field in an element with `role="alert"`, and the result panel shows the empty-state message (R1.7). Errors disappear as soon as the input becomes valid.
 
-**E0.2** The core library raises errors as instances of `DecodeError` or `EncodeError`, each with a `code` (string constant below) and a `message`. The UI displays `message` verbatim, except for `EMPTY`: empty input shows no error message (R1.7). Error **codes and message text are fixed by this spec**; `<…>` placeholders are filled in at runtime.
+**E0.2** The core library raises errors as instances of `DecodeError` or `EncodeError`, each with a `code` (string constant below) and a `message`. The UI displays `message` verbatim. Error **codes and message text are fixed by this spec**; `<…>` placeholders are filled in at runtime.
 
 ### 5.1 Decode errors (checked in this order)
 
@@ -339,8 +337,7 @@ Shift amounts use `IMM_RANGE` with the range `0 to 31`. U-type values use `IMM_R
 | UI framework | **None** (vanilla DOM APIs). |
 | Build / dev server | **Vite 5** or later, configured with `base: './'` so the built site works from any subdirectory. |
 | Tests | **Vitest** (latest stable). |
-| Runtime for tooling | Node.js 22.12 or later (required by the current Vitest), npm. |
-| Hosting | **Cloudflare Workers** static assets, connected to the GitHub repository. Cloudflare runs Wrangler during the deploy; it is not a project dependency. |
+| Runtime for tooling | Node.js 20 LTS or later, npm. |
 | Runtime dependencies | **None.** Only `vite` and `vitest` as devDependencies (plus `@vitest/coverage-v8` if coverage is added). No other packages without the author's approval. |
 | Target browsers | Current versions of Chrome, Firefox, Safari, and Edge. |
 
@@ -382,11 +379,9 @@ rv32i-decoder/
 ├── index.html
 ├── .gitignore            # node_modules/, dist/
 ├── prompts/
-│   ├── spec.md           # this file
-│   └── follow-up-requests.md # later design requests made in chat
+│   └── spec.md           # this file (and any other agent prompt files)
 ├── src/
 │   ├── core/             # pure ISA logic, no DOM
-│   │   ├── bits.js       # bit extraction and binary formatting helpers
 │   │   ├── isa.js        # instruction table, format layouts, register names
 │   │   ├── control.js    # control signal table and derivation
 │   │   ├── immediates.js # immediate extraction, reassembly, sign extension
@@ -394,13 +389,10 @@ rv32i-decoder/
 │   │   ├── decoder.js
 │   │   ├── encoder.js
 │   │   ├── format.js
-│   │   ├── describe.js   # plain-English descriptions (R7.1) and field meanings (R5.4)
 │   │   └── errors.js
 │   ├── ui/               # DOM rendering and event handling
 │   │   ├── main.js
-│   │   ├── render.js     # result panel and usage example
-│   │   ├── bit-grid.js   # 32-bit grid and legend (R5.2)
-│   │   └── dom.js        # element creation helper
+│   │   └── render.js     # may be split into several files
 │   └── styles/
 │       └── main.css
 ├── tests/                # Vitest test files (§8)
@@ -437,8 +429,8 @@ The agent **must not** change without the author's approval:
 ### 6.6 Assumptions
 
 - The instructor will use a current desktop browser.
-- Cloudflare Workers serves the contents of `dist/` over HTTPS as static files; no server-side code is needed.
-- Node.js is available on the author's development machine and in the Cloudflare build environment.
+- `blue.cs.sonoma.edu` serves files from `~/public_html` over HTTP(S) as static files; no server-side code is needed.
+- Node.js is available on the author's development machine (it is not required on `blue`).
 - Branch and jump offsets are interpreted relative to the instruction's own address, as in the RISC-V specification.
 
 ---
@@ -453,21 +445,13 @@ The agent **must not** change without the author's approval:
 | Build static site | `npm run build` (outputs to `dist/`) |
 | Preview the build locally | `npm run preview` |
 
-**Deploy to Cloudflare Workers** (one-time setup in the Cloudflare dashboard):
-
-1. Under **Workers & Pages**, create an application and import the GitHub repository.
-2. Use these build settings:
-
-| Setting | Value |
-|---------|-------|
-| Production branch | `main` |
-| Build command | `npm test && npm run build` (a failing test blocks the deploy) |
-| Deploy command | `npx wrangler deploy` (the default; Wrangler detects the Vite project and publishes `dist/`) |
-| Build variable | `NODE_VERSION` = `24` |
-
-3. Leave Cloudflare Web Analytics off: it injects a script, which would violate §1.5 and §6.4.
-
-After that, every push to `main` builds and deploys automatically. The site is available at <https://riscv-32decoder.valenciajustin6.workers.dev/>. The README also gives this URL.
+**Deploy to blue:**
+```bash
+npm run build
+scp -r dist/ <username>@blue.cs.sonoma.edu:~/public_html/rv32i-decoder
+ssh <username>@blue.cs.sonoma.edu 'chmod -R a+rX ~/public_html/rv32i-decoder'
+```
+The site is then available at `https://blue.cs.sonoma.edu/~<username>/rv32i-decoder/`. The exact URL goes in the README.
 
 ---
 
@@ -540,9 +524,6 @@ With ABI names enabled: `0x00812283` → `lw t0, 8(sp)`; `0x00008067` → `jalr 
 | `0x0050009G` | `BAD_FORMAT` |
 | `0x00500093 ` (trailing space) | *valid* — decodes to `addi x1, x0, 5` |
 | `0x0050_0093` | `BAD_FORMAT` |
-| `0x0050 0093` | `BAD_FORMAT` (spaces are allowed only in binary) |
-| `0000 0001` | `BAD_FORMAT` (not read as hex) |
-| `0000000 00101 00000 000 00001 0010011` | *valid* — `addi x1, x0, 5` |
 | `0x00000000` | `ALL_ZERO` |
 | `0x00000001` | `COMPRESSED` |
 | `0x00000073` (ecall) | `UNSUPPORTED` |
@@ -582,7 +563,7 @@ With ABI names enabled: `0x00812283` → `lw t0, 8(sp)`; `0x00008067` → `jalr 
 
 Perform on the deployed site in Chrome and Firefox:
 
-1. Page loads in Encode mode with an empty input, the placeholder `ex: addi x1, x0, 5`, the empty-state message, the "How to use" section with its example, and no console errors. Switching to Decode mode changes the placeholder and reverses the example.
+1. Page loads with `0x00500093` decoded and no console errors.
 2. Click each example button; each shows the correct assembly and format badge; **Invalid** shows the `BAD_FUNCT` message.
 3. For `beq` (B), confirm the immediate reassembly lists the four segments in the R3.3 order, shows the implicit `imm[0] = 0`, and ends with `-8`.
 4. Toggle ABI names; the assembly changes from `x` names to ABI names without changing the input.
@@ -599,7 +580,7 @@ The project is complete when **all** of the following are true:
 - [ ] Every Required item in §4 and §5 is implemented.
 - [ ] `npm test` passes with all tests in §8.1–8.6 present.
 - [ ] `npm run build` succeeds with no errors or warnings.
-- [ ] The site is deployed on Cloudflare Workers, publicly reachable, and passes the manual checks in §8.7.
+- [ ] The site is deployed on `blue`, world-readable, and passes the manual checks in §8.7.
 - [ ] `README.md` meets §9.
 - [ ] No placeholder code, `console.log` debugging statements, commented-out code, or unused files remain.
 - [ ] The author has reviewed all generated code and can explain it.
@@ -611,7 +592,7 @@ The project is complete when **all** of the following are true:
 `README.md` must contain:
 
 1. Project purpose and the architecture concept illustrated.
-2. The live URL on `workers.dev`.
+2. The live URL on `blue.cs.sonoma.edu`.
 3. Where the code is (repository link or `.zip` note).
 4. Setup, run, test, build, and deploy instructions (§7), including the Node.js version.
 5. A short usage guide for Decode and Encode modes.

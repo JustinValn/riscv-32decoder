@@ -29,7 +29,7 @@ describe('encode errors', () => {
   const register = (token) => `"${token}" is not a valid register (use x0–x31 or an ABI name).`;
   const immediate = (token) => `"${token}" is not a valid immediate (use decimal or 0x hex).`;
   const mnemonic = (token) =>
-    `Unknown mnemonic "${token}". Supported: RV32I base instructions (no pseudo-instructions).`;
+    `"${token}" is not an instruction this tool supports. It only knows the basic RV32I set (like add, lw, and beq), so multiply, divide, and shortcuts like nop or li will not work.`;
   const memory = 'Expected a memory operand like 8(x2).';
 
   it.each([

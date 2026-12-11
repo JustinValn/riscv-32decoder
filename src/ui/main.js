@@ -15,14 +15,16 @@ const INPUT_LABELS = {
 };
 
 const EXAMPLES = [
-  ['add', 'R', '0x002081B3'],
-  ['addi', 'I', '0x00500093'],
-  ['lw', 'I', '0x00812283'],
-  ['sw', 'S', '0x00512623'],
-  ['beq', 'B', '0xFE208CE3'],
-  ['lui', 'U', '0x123452B7'],
-  ['jal', 'J', '0x010000EF'],
-  ['Invalid', null, '0x02000033'],
+  { word: 0x002081b3 },
+  { word: 0x00500093 },
+  { word: 0x00812283 },
+  { word: 0x00512623 },
+  { word: 0xfe208ce3 },
+  { word: 0x123452b7 },
+  { word: 0x010000ef },
+  // An M-extension instruction. The tool cannot decode it, so its assembly is
+  // written out here instead of being derived from the word.
+  { word: 0x02000033, invalidAssembly: 'mul x0, x0, x0' },
 ];
 
 const input = document.querySelector('#instruction');
@@ -91,10 +93,25 @@ function setInput(mode, value) {
   updateAll();
 }
 
-for (const [name, format, value] of EXAMPLES) {
-  const content = format === null ? [name] : [createElement('code', {}, name), ` (${format})`];
-  const button = createElement('button', { type: 'button' }, ...content);
-  button.addEventListener('click', () => setInput('decode', value));
+/** Writes an example the way the current mode expects it to be typed. */
+function formatExampleInput({ word, invalidAssembly }) {
+  if (state.mode === 'decode') {
+    return formatHex(word);
+  }
+  return invalidAssembly ?? formatAssembly(decode(word), { abiNames: state.abiNames });
+}
+
+function createExampleLabel({ word, invalidAssembly }) {
+  if (invalidAssembly) {
+    return ['Invalid'];
+  }
+  const { mnemonic, format } = decode(word);
+  return [createElement('code', {}, mnemonic), ` (${format})`];
+}
+
+for (const example of EXAMPLES) {
+  const button = createElement('button', { type: 'button' }, ...createExampleLabel(example));
+  button.addEventListener('click', () => setInput(state.mode, formatExampleInput(example)));
   examples.append(button);
 }
 

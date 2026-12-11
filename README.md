@@ -78,7 +78,7 @@ Because the build command runs the tests first, a failing test blocks the deploy
 - Nothing is executed or simulated.
 - Input is the 32-bit word value, not bytes in little-endian memory order.
 - The automated tests cover `src/core/` only. The interface is checked by hand with the procedure in
-  §8.7 of the spec.
+  §8.7 of the spec, as updated in `prompts/follow-up-requests.md`.
 - On the live site, an unknown address shows the decoder instead of a “not found” page.
 
 ## Assumptions made by the AI agent
@@ -97,7 +97,7 @@ The spec left these points open, or allowed more than one reading:
 
 ## Agent prompt files
 
-- [`prompts/spec.md`](prompts/spec.md): the full project specification, used to prompt Claude Code to
-  build the application, tests, and this README.
-- [`prompts/follow-up-requests.md`](prompts/follow-up-requests.md): later requests made in chat, used to
-  change the hosting, the order of the modes, binary input, and the usage guide.
+- [`prompts/spec.md`](prompts/spec.md): the original project specification, used to prompt Claude Code
+  to build the application, tests, and this README.
+- [`prompts/follow-up-requests.md`](prompts/follow-up-requests.md): later requests made in chat and the
+  rules that resulted. Where it differs from the spec, it describes the current behavior.

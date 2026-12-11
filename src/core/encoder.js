@@ -88,7 +88,8 @@ export function encode(assemblyText) {
   if (!instruction) {
     throw new EncodeError(
       'UNKNOWN_MNEMONIC',
-      `Unknown mnemonic "${mnemonicToken}". Supported: RV32I base instructions (no pseudo-instructions).`,
+      `"${mnemonicToken}" is not an instruction this tool supports. ` +
+        'It only knows the basic RV32I set (like add, lw, and beq), so multiply, divide, and shortcuts like nop or li will not work.',
     );
   }
 
