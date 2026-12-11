@@ -42,9 +42,9 @@ function renderHeader(decoded, options) {
   );
 }
 
-/** Lets a long name such as 'imm[20|10:1|11|19:12]' wrap, but only after a '|'. */
-function withBreaks(name) {
-  return name
+/** Lets long text such as 'imm[20|10:1|11|19:12]' wrap, but only after a '|'. */
+function withBreaks(text) {
+  return text
     .split(/(?<=\|)/)
     .flatMap((part, index) => (index === 0 ? [part] : [createElement('wbr'), part]));
 }
@@ -66,7 +66,7 @@ function renderFieldTable(decoded, options) {
       createElement('td', { class: 'range' }, formatRange(field.hi, field.lo)),
       createElement('td', { class: 'mono binary' }, toBinary(field.value, field.hi - field.lo + 1)),
       createElement('td', { class: 'mono' }, `${field.value}`),
-      createElement('td', {}, describeField(decoded, field, options)),
+      createElement('td', {}, ...withBreaks(describeField(decoded, field, options))),
     ),
   );
   return renderPanel(
