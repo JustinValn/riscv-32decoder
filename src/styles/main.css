@@ -531,6 +531,7 @@ thead th {
   max-width: 70ch;
   margin: 0.5rem 0 0;
   padding-left: 1.5rem;
+  font-size: 1.125rem;
 }
 
 .guide li {

@@ -14,7 +14,7 @@ R1.2) refer to `spec.md`.
 Replaces every mention of `blue.cs.sonoma.edu` (§1.4, §6.6, §7, §8.8, §9):
 
 - The site is hosted as static files on Cloudflare Workers, at
-  <https://riscv-32decoder.valenciajustin6.workers.dev/>. It was first planned for Cloudflare Pages.
+  <https://riscv-32decoder.valenciapages.workers.dev/>. It was first planned for Cloudflare Pages.
 - The GitHub repository is connected to Cloudflare, so every push to `main` builds and deploys the
   site. This replaces the `scp` and `chmod` steps in §7.
 - Cloudflare runs Wrangler during the deploy. It is not a project dependency (§6.1).
