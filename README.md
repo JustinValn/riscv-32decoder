@@ -7,6 +7,10 @@ single-cycle datapath would generate.
 Built for CS 351 (Computer Architecture) by Justin Valencia Ivarra. It illustrates **instruction set
 encoding and instruction decoding**, the interface between software and hardware.
 
+I collaborated with Claude (via Claude Code) to develop this project. I have reviewed all of the code it generated, and understand the design decisions and implementation.
+
+I directed the work, reviewed the output, and heavily tested it against my original [`prompts/spec.md`](prompts/spec.md) to meet the standards I set for the project.
+
 - **Live site:** <https://riscv-32decoder.valenciapages.workers.dev/>
 - **Source code:** <https://github.com/JustinValn/riscv-32decoder>
 
